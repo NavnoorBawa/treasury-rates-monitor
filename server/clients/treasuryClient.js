@@ -7,7 +7,9 @@ import {
   HISTORY_WINDOW_DAYS,
   RESEARCH_SPREADS,
   TREASURY_DATASET,
-  TREASURY_FEED_URL
+  TREASURY_FEED_URL,
+  TREASURY_FETCH_RETRIES,
+  TREASURY_FETCH_TIMEOUT_MS
 } from "../config.js";
 
 const parser = new XMLParser({
@@ -54,7 +56,7 @@ const getNewYorkYear = () => {
   return Number(formatter.format(new Date()));
 };
 
-const fetchWithTimeout = async (url, timeoutMs = 15000) => {
+const fetchOnce = async (url, timeoutMs) => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -63,6 +65,10 @@ const fetchWithTimeout = async (url, timeoutMs = 15000) => {
       signal: controller.signal,
       headers: {
         Accept: "application/xml,text/xml;q=0.9,*/*;q=0.8",
+        // Treasury serves ~345KB of uncompressed XML per year. Asking for gzip
+        // cuts that to ~9KB on the wire; it does not change their ~19s TTFB,
+        // but it removes transfer time from an already tight budget.
+        "Accept-Encoding": "gzip, deflate, br",
         "User-Agent": "TreasuryRatesMonitor/1.0 (+https://treasury-rates-monitor.vercel.app/)"
       }
     });
@@ -71,10 +77,48 @@ const fetchWithTimeout = async (url, timeoutMs = 15000) => {
       throw new Error(`Treasury feed returned ${response.status}`);
     }
 
-    return await response.text();
+    const body = await response.text();
+
+    // A 200 with an empty or non-XML body is an upstream failure wearing a
+    // success code. Treat it as one rather than parsing it into zero rows.
+    if (!body || !body.includes("<")) {
+      throw new Error("Treasury feed returned an empty response body");
+    }
+
+    return body;
   } finally {
     clearTimeout(timeout);
   }
+};
+
+const describeError = (error) => {
+  if (!(error instanceof Error)) return "Unknown feed error";
+  // AbortError's own message is the useless "This operation was aborted".
+  if (error.name === "AbortError") {
+    return `Treasury feed timed out after ${TREASURY_FETCH_TIMEOUT_MS}ms`;
+  }
+  return error.message;
+};
+
+const fetchWithTimeout = async (
+  url,
+  timeoutMs = TREASURY_FETCH_TIMEOUT_MS,
+  retries = TREASURY_FETCH_RETRIES
+) => {
+  let lastError;
+
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
+    try {
+      return await fetchOnce(url, timeoutMs);
+    } catch (error) {
+      lastError = error;
+      if (attempt < retries) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+    }
+  }
+
+  throw new Error(describeError(lastError));
 };
 
 const buildYearUrl = (year) => {
@@ -201,12 +245,34 @@ export async function getTreasuryYieldData() {
   const currentYear = getNewYorkYear();
   const years = [currentYear - 1, currentYear];
 
-  const feeds = await Promise.all(
+  // allSettled, not all: the prior year is only needed so that the first
+  // trading days of January still have two usable observations. Letting it
+  // take the whole payload down with it turned a cosmetic gap into a 503.
+  const settled = await Promise.allSettled(
     years.map(async (year) => {
       const xml = await fetchWithTimeout(buildYearUrl(year));
       return { ...parseYearFeed(xml, year), contentHash: sha256(xml) };
     })
   );
+
+  const feeds = settled
+    .filter((result) => result.status === "fulfilled")
+    .map((result) => result.value);
+
+  const failures = settled
+    .map((result, index) =>
+      result.status === "rejected"
+        ? { year: years[index], reason: describeError(result.reason) }
+        : null
+    )
+    .filter(Boolean);
+
+  if (feeds.length === 0) {
+    throw new Error(
+      failures.map((failure) => `${failure.year}: ${failure.reason}`).join("; ") ||
+        "Treasury feed unavailable"
+    );
+  }
 
   const rows = uniqueSortedRows(feeds);
   const { latest, previous } = findLatestPair(rows);
@@ -225,7 +291,12 @@ export async function getTreasuryYieldData() {
       retrievedAt: new Date().toISOString(),
       historyWindowDays: HISTORY_WINDOW_DAYS,
       contentSha256: sha256(feeds.map((feed) => `${feed.year}:${feed.contentHash}`).join("|")),
-      transformationVersion: "treasury-cmt-v2"
+      transformationVersion: "treasury-cmt-v2",
+      yearsLoaded: feeds.map((feed) => feed.year).sort(),
+      // Present and non-empty only when a year feed was dropped. The payload is
+      // still built from observed Treasury records; the history window is just
+      // shorter than requested.
+      degraded: failures.length > 0 ? failures : undefined
     },
     summary: buildSummary(latest, previous),
     curve: buildCurve(latest),

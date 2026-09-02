@@ -4,7 +4,7 @@
   "framework": "vite",
   "functions": {
     "api/*.js": {
-      "maxDuration": 30
+      "maxDuration": 60
     }
   },
   "headers": [
@@ -41,6 +41,12 @@
           "value": "nosniff"
         }
       ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/yields",
+      "schedule": "45 20 * * 1-5"
     }
   ]
 }

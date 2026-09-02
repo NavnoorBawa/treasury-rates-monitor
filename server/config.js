@@ -6,6 +6,19 @@ export const HISTORY_CACHE_TTL_MS = Number(process.env.HISTORY_CACHE_TTL_MS ?? 3
 
 export const FUTURES_CACHE_TTL_MS = Number(process.env.FUTURES_CACHE_TTL_MS ?? 5 * 60 * 1000);
 
+// Treasury's XML endpoint is generated per request and has been measured at
+// 18-20s time-to-first-byte regardless of payload size (a one-month slice is
+// as slow as a full year). The previous 15s budget sat BELOW that latency, so
+// every call aborted and /api/yields returned 503 with "This operation was
+// aborted". Keep this comfortably above observed upstream latency and below
+// the function maxDuration in vercel.json.
+export const TREASURY_FETCH_TIMEOUT_MS = Number(process.env.TREASURY_FETCH_TIMEOUT_MS ?? 25_000);
+
+// One retry only: the total budget must still fit inside maxDuration.
+export const TREASURY_FETCH_RETRIES = Number(process.env.TREASURY_FETCH_RETRIES ?? 1);
+
+export const H15_FETCH_TIMEOUT_MS = Number(process.env.H15_FETCH_TIMEOUT_MS ?? 25_000);
+
 export const TREASURY_FEED_URL =
   "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml";
 

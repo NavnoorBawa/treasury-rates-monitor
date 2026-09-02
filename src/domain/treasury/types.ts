@@ -6,7 +6,7 @@ export type CoreCurveSpreadKey = "5Y2Y" | "10Y2Y" | "30Y2Y" | "10Y5Y" | "30Y5Y" 
 
 export type SpreadKey = CoreCurveSpreadKey;
 
-export type CacheStatus = "hit" | "refresh" | "stale";
+export type CacheStatus = "hit" | "refresh" | "stale" | "snapshot";
 
 export interface SummaryPoint {
   key: DashboardMaturityKey;

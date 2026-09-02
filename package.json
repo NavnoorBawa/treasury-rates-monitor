@@ -15,6 +15,7 @@
     "server": "node --env-file-if-exists=.env.local --watch server/index.js",
     "build": "tsc -b && vite build",
     "verify:data": "node scripts/verify-data.mjs",
+    "refresh:snapshot": "node scripts/refresh-snapshot.mjs",
     "verify:futures": "node scripts/verify-futures.mjs",
     "verify:futures:live": "node scripts/verify-futures.mjs --live",
     "verify:research": "node --no-warnings --experimental-strip-types --experimental-specifier-resolution=node scripts/verify-research.mjs",

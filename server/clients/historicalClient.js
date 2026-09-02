@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { parse } from "csv-parse/sync";
 import {
   FED_H15_TREASURY_CMT_URL,
+  H15_FETCH_TIMEOUT_MS,
   HISTORICAL_30Y_UNAVAILABLE_END,
   HISTORICAL_30Y_UNAVAILABLE_START,
   HISTORICAL_MATURITIES,
@@ -12,7 +13,7 @@ import { getTreasuryYieldData } from "./treasuryClient.js";
 
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 
-const fetchWithTimeout = async (url, timeoutMs = 20000) => {
+const fetchWithTimeout = async (url, timeoutMs = H15_FETCH_TIMEOUT_MS) => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
