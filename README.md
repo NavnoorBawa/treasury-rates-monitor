@@ -19,6 +19,8 @@ Live deployment: <https://treasury-rates-monitor.vercel.app>
 
 Run the same release gate locally with `npm run verify`.
 
+GitHub Actions runs it automatically: `.github/workflows/ci.yml` type-checks, audits production dependencies, builds, and runs the research, futures, and live Treasury/H.15 checks on every push to `main` and every pull request. `.github/workflows/refresh-snapshot.yml` regenerates the last-resort fallback snapshot from Treasury XML after each weekday publication (with retries) and commits it only when the official record date changes, so an outage never falls back to an old curve. Live values are still fetched at request time; the snapshot is only the outage fallback.
+
 ## Data Source
 
 The backend reads the official U.S. Treasury XML feed for Daily Treasury Par Yield Curve Rates:
@@ -115,7 +117,7 @@ Returns:
 - `history`: one-year historical series for each dashboard maturity.
 - `spreads`: all six current 2Y/5Y/10Y/30Y curve spreads with daily basis-point changes.
 - `source`: Treasury source links, latest official record date, previous record date, raw feed-metadata timestamp, retrieval timestamp, SHA-256 source fingerprint, and transformation version. The interface displays retrieval time rather than presenting Atom metadata as a market observation time.
-- `cache`: cache status (`hit`, `refresh`, or `stale`).
+- `cache`: cache status (`hit`, `refresh`, `stale`, or `snapshot`). `snapshot` means Treasury was unreachable on a cold instance and the committed last-resort record in `server/snapshots/yieldsSnapshot.js` is being served with an explicit warning and its own record date.
 
 `GET /api/history`
 
