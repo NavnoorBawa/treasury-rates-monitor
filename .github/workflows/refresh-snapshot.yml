@@ -1,0 +1,61 @@
+name: Refresh fallback Treasury snapshot
+
+# /api/yields fetches Treasury XML live on every cache miss. This job only keeps
+# the committed last-resort fallback (served when Treasury is unreachable on a
+# cold instance) close to the latest official record, so an outage never falls
+# back to a months-old curve.
+on:
+  schedule:
+    # 23:30 UTC Mon-Fri, after Treasury's usual ~6:00 PM ET publication.
+    - cron: "30 23 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - run: npm ci
+
+      - name: Regenerate snapshot from Treasury XML (with retries)
+        run: |
+          for attempt in 1 2 3 4; do
+            if npm run refresh:snapshot; then exit 0; fi
+            echo "Attempt $attempt failed; retrying in $((attempt * 60))s"
+            sleep $((attempt * 60))
+          done
+          echo "::error::Treasury XML could not be fetched after 4 attempts"
+          exit 1
+
+      - name: Validate snapshot module
+        run: node -e "import('./server/snapshots/yieldsSnapshot.js').then(({ YIELDS_SNAPSHOT: s }) => { if (!s.summary.length || !s.curve.length || !s.source.recordDate) process.exit(1); console.log('Snapshot record date', s.source.recordDate); })"
+
+      - name: Commit when the official record date changed
+        run: |
+          file=server/snapshots/yieldsSnapshot.js
+          old=$(git show HEAD:$file | sed -n 's#^// Record date: ##p')
+          new=$(sed -n 's#^// Record date: ##p' $file)
+          if [ "$old" = "$new" ]; then
+            echo "Record date unchanged ($new); nothing to commit."
+            git checkout -- "$file"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$file"
+          git commit -m "chore(data): refresh fallback Treasury snapshot to $new"
+          git push
