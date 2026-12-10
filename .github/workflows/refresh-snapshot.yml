@@ -42,7 +42,12 @@ jobs:
           exit 1
 
       - name: Validate snapshot module
-        run: node -e "import('./server/snapshots/yieldsSnapshot.js').then(({ YIELDS_SNAPSHOT: s }) => { if (!s.summary.length || !s.curve.length || !s.source.recordDate) process.exit(1); console.log('Snapshot record date', s.source.recordDate); })"
+        run: |
+          node --input-type=module -e "
+            const { YIELDS_SNAPSHOT: s } = await import('./server/snapshots/yieldsSnapshot.js');
+            if (!s.summary.length || !s.curve.length || !s.source.recordDate) process.exit(1);
+            console.log('Snapshot record date', s.source.recordDate);
+          "
 
       - name: Commit when the official record date changed
         run: |
