@@ -31,6 +31,11 @@ updates:
     cooldown:
       default-days: 14
     open-pull-requests-limit: 5
+    ignore:
+      # @vitejs/plugin-react 6 needs Vite 8, and this app is on Vite 6. Remove this
+      # rule when Vite moves to 8, so the plugin can follow in the same update.
+      - dependency-name: "@vitejs/plugin-react"
+        update-types: ["version-update:semver-major"]
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
