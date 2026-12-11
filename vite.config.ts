@@ -12,10 +12,13 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          charts: ["recharts"],
-          react: ["react", "react-dom", "@tanstack/react-query"],
-          icons: ["lucide-react"]
+        // Vite 8 bundles with Rolldown, which only accepts manualChunks as a function.
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (/[\\/]node_modules[\\/](recharts[\\/]|d3-|victory-vendor)/.test(id)) return "charts";
+          if (/[\\/]node_modules[\\/](react[\\/]|react-dom[\\/]|@tanstack[\\/]react-query[\\/]|scheduler)/.test(id)) return "react";
+          if (/[\\/]node_modules[\\/](lucide-react[\\/])/.test(id)) return "icons";
+          return undefined;
         }
       }
     }
