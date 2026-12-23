@@ -2,19 +2,19 @@
 // Last-resort fallback for /api/yields when the Treasury feed cannot be
 // reached and no warm cache exists. Served with an explicit staleness warning
 // so it can never be mistaken for a live observation.
-// Generated: 2026-12-22T03:59:32.654Z
-// Record date: 2026-12-21
+// Generated: 2026-12-23T03:27:09.211Z
+// Record date: 2026-12-22
 export const YIELDS_SNAPSHOT = {
   "source": {
     "name": "U.S. Treasury Daily Treasury Par Yield Curve Rates",
     "pageUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve",
     "feedUrl": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve",
-    "recordDate": "2026-12-21",
-    "previousRecordDate": "2026-12-18",
-    "feedUpdatedAt": "2026-12-21T20:48:11Z",
-    "retrievedAt": "2026-12-22T03:59:32.654Z",
+    "recordDate": "2026-12-22",
+    "previousRecordDate": "2026-12-21",
+    "feedUpdatedAt": "2026-12-22T20:47:44Z",
+    "retrievedAt": "2026-12-23T03:27:09.210Z",
     "historyWindowDays": 365,
-    "contentSha256": "0816db76e102625d8fc424adcea95ee454d38246eba8a59299e6179fc471e719",
+    "contentSha256": "db26c8bdb1cc4e6b6bde46279ad2a06311901472b066aa5c22ae30f103542e19",
     "transformationVersion": "treasury-cmt-v2",
     "yearsLoaded": [
       2025,
@@ -28,10 +28,10 @@ export const YIELDS_SNAPSHOT = {
       "shortLabel": "2Y",
       "field": "BC_2YEAR",
       "years": 2,
-      "value": 4.86,
-      "previousValue": 4.81,
-      "changeBps": 5,
-      "changePct": 1.04
+      "value": 4.85,
+      "previousValue": 4.86,
+      "changeBps": -1,
+      "changePct": -0.21
     },
     {
       "key": "5Y",
@@ -40,9 +40,9 @@ export const YIELDS_SNAPSHOT = {
       "field": "BC_5YEAR",
       "years": 5,
       "value": 4.86,
-      "previousValue": 4.82,
-      "changeBps": 4,
-      "changePct": 0.83
+      "previousValue": 4.86,
+      "changeBps": 0,
+      "changePct": 0
     },
     {
       "key": "10Y",
@@ -51,9 +51,9 @@ export const YIELDS_SNAPSHOT = {
       "field": "BC_10YEAR",
       "years": 10,
       "value": 5.02,
-      "previousValue": 4.98,
-      "changeBps": 4,
-      "changePct": 0.8
+      "previousValue": 5.02,
+      "changeBps": 0,
+      "changePct": 0
     },
     {
       "key": "30Y",
@@ -62,9 +62,9 @@ export const YIELDS_SNAPSHOT = {
       "field": "BC_30YEAR",
       "years": 30,
       "value": 5.41,
-      "previousValue": 5.37,
-      "changeBps": 4,
-      "changePct": 0.74
+      "previousValue": 5.41,
+      "changeBps": 0,
+      "changePct": 0
     }
   ],
   "curve": [
@@ -74,7 +74,7 @@ export const YIELDS_SNAPSHOT = {
       "shortLabel": "1M",
       "field": "BC_1MONTH",
       "years": 0.08333333333333333,
-      "value": 4.31,
+      "value": 4.34,
       "highlighted": false
     },
     {
@@ -101,7 +101,7 @@ export const YIELDS_SNAPSHOT = {
       "shortLabel": "1Y",
       "field": "BC_1YEAR",
       "years": 1,
-      "value": 4.76,
+      "value": 4.74,
       "highlighted": false
     },
     {
@@ -110,7 +110,7 @@ export const YIELDS_SNAPSHOT = {
       "shortLabel": "2Y",
       "field": "BC_2YEAR",
       "years": 2,
-      "value": 4.86,
+      "value": 4.85,
       "highlighted": true
     },
     {
@@ -119,7 +119,7 @@ export const YIELDS_SNAPSHOT = {
       "shortLabel": "3Y",
       "field": "BC_3YEAR",
       "years": 3,
-      "value": 4.86,
+      "value": 4.85,
       "highlighted": false
     },
     {
@@ -137,7 +137,7 @@ export const YIELDS_SNAPSHOT = {
       "shortLabel": "7Y",
       "field": "BC_7YEAR",
       "years": 7,
-      "value": 4.93,
+      "value": 4.92,
       "highlighted": false
     },
     {
@@ -1169,6 +1169,10 @@ export const YIELDS_SNAPSHOT = {
       {
         "date": "2026-12-21",
         "value": 4.86
+      },
+      {
+        "date": "2026-12-22",
+        "value": 4.85
       }
     ],
     "5Y": [
@@ -2170,6 +2174,10 @@ export const YIELDS_SNAPSHOT = {
       },
       {
         "date": "2026-12-21",
+        "value": 4.86
+      },
+      {
+        "date": "2026-12-22",
         "value": 4.86
       }
     ],
@@ -3173,6 +3181,10 @@ export const YIELDS_SNAPSHOT = {
       {
         "date": "2026-12-21",
         "value": 5.02
+      },
+      {
+        "date": "2026-12-22",
+        "value": 5.02
       }
     ],
     "30Y": [
@@ -4175,6 +4187,10 @@ export const YIELDS_SNAPSHOT = {
       {
         "date": "2026-12-21",
         "value": 5.41
+      },
+      {
+        "date": "2026-12-22",
+        "value": 5.41
       }
     ]
   },
@@ -4182,20 +4198,20 @@ export const YIELDS_SNAPSHOT = {
     {
       "key": "5Y2Y",
       "label": "5Y - 2Y",
-      "valueBps": 0,
-      "changeBps": -1
+      "valueBps": 1,
+      "changeBps": 1
     },
     {
       "key": "10Y2Y",
       "label": "10Y - 2Y",
-      "valueBps": 16,
-      "changeBps": -1
+      "valueBps": 17,
+      "changeBps": 1
     },
     {
       "key": "30Y2Y",
       "label": "30Y - 2Y",
-      "valueBps": 55,
-      "changeBps": -1
+      "valueBps": 56,
+      "changeBps": 1
     },
     {
       "key": "10Y5Y",
